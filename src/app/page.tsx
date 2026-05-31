@@ -1,65 +1,89 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useSession } from "@/context/SessionContext";
+
+const levels = [
+  "New to Sanskrit",
+  "Beginning",
+  "Intermediate",
+  "Advanced",
+];
 
 export default function Home() {
+  const router = useRouter();
+  const { setExpertiseLevel, setLearningMethod, startSession } = useSession();
+  const [selectedLevel, setSelectedLevel] = useState<string | null>(null);
+  const [learningMethodInput, setLearningMethodInput] = useState<string>("");
+
+  const handleNext = () => {
+    if (!selectedLevel) return;
+    
+    setExpertiseLevel(selectedLevel);
+    if (selectedLevel !== "New to Sanskrit") {
+      setLearningMethod(learningMethodInput);
+    } else {
+      setLearningMethod("N/A");
+    }
+    
+    startSession();
+    router.push("/instructions");
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="flex-1 flex items-center justify-center p-6">
+      <div className="max-w-xl w-full bg-card border border-border rounded-2xl shadow-xl p-8 space-y-8 animate-fade-in">
+        <div className="text-center space-y-2">
+          <h1 className="text-4xl font-bold text-hindu-red-800 font-serif">Sanskrit Evaluation</h1>
+          <p className="text-lg text-hindu-orange-600">Welcome. Let us begin by understanding your current expertise.</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+
+        <div className="space-y-4">
+          <label className="block text-xl font-medium text-foreground mb-4">
+            What is your expertise level in Sanskrit?
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {levels.map((level) => (
+              <button
+                key={level}
+                onClick={() => setSelectedLevel(level)}
+                className={`py-4 px-6 rounded-xl text-lg transition-all duration-200 border-2 ${
+                  selectedLevel === level
+                    ? "bg-saffron-500 border-saffron-600 text-white shadow-md transform scale-[1.02]"
+                    : "bg-white border-border text-foreground hover:bg-saffron-50 hover:border-saffron-500"
+                }`}
+              >
+                {level}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {selectedLevel && selectedLevel !== "New to Sanskrit" && (
+          <div className="space-y-3 animate-fade-in-up">
+            <label className="block text-lg font-medium text-foreground">
+              How did you learn Sanskrit?
+            </label>
+            <textarea
+              value={learningMethodInput}
+              onChange={(e) => setLearningMethodInput(e.target.value)}
+              placeholder="E.g., School, self-taught, online courses, traditional guru..."
+              className="w-full p-4 rounded-xl border-2 border-border focus:border-saffron-500 focus:ring-2 focus:ring-saffron-500/20 outline-none transition-all resize-none h-32 bg-white"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          </div>
+        )}
+
+        <div className="pt-4 flex justify-end">
+          <button
+            onClick={handleNext}
+            disabled={!selectedLevel || (selectedLevel !== "New to Sanskrit" && !learningMethodInput.trim())}
+            className="px-8 py-3 bg-hindu-red-700 hover:bg-hindu-red-800 disabled:bg-gray-300 disabled:cursor-not-allowed text-white rounded-xl text-xl font-semibold transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
           >
-            Documentation
-          </a>
+            Next
+          </button>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
